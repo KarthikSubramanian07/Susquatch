@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import httpx
-import orjson
+from susq import jsonio
 from susq.platform.client import SuperMarketClient
 from susq.platform.errors import ApiError, PlatformError
 from susq.platform.models import Collateral, OrderBook, iso_utc
@@ -663,7 +663,7 @@ def collateral_confirmed(report: Day1Report | None, state_dir: Path) -> bool:
         path.parent.mkdir(parents=True, exist_ok=True)
         assert report is not None  # a section implies a report
         record = {"confirmedAt": report.generated_at, **section.data}
-        path.write_bytes(orjson.dumps(record, option=orjson.OPT_INDENT_2))
+        path.write_bytes(jsonio.dumps(record, indent=2))
         return True
     if section is not None and section.status in ("ok", "failed"):
         path.unlink(missing_ok=True)
@@ -675,7 +675,7 @@ def write_report(report: Day1Report, reports_dir: Path) -> tuple[Path, Path]:
     reports_dir.mkdir(parents=True, exist_ok=True)
     json_path = reports_dir / "day1.json"
     md_path = reports_dir / "DAY1.md"
-    json_path.write_bytes(orjson.dumps(asdict(report), option=orjson.OPT_INDENT_2))
+    json_path.write_bytes(jsonio.dumps(asdict(report), indent=2))
     lines = [
         "# DAY 1 — platform measurements",
         "",
@@ -696,7 +696,7 @@ def load_report(reports_dir: Path) -> Day1Report | None:
     path = reports_dir / "day1.json"
     if not path.exists():
         return None
-    raw = orjson.loads(path.read_bytes())
+    raw = jsonio.loads(path.read_bytes())
     report = Day1Report(
         generated_at=raw["generated_at"],
         mode=raw["mode"],

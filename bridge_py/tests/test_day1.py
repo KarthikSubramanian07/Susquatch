@@ -6,7 +6,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
-import orjson
+from susq import jsonio
 from susq.contracts import ops_pb2
 from susq.mock import MockConfig
 from susq.mock.testing import KEY, serve_mock
@@ -168,7 +168,7 @@ async def test_first_trade_buys_one_share_and_records_fees(harness) -> None:  # 
         assert result.status == "filled"
         positions = (await harness.mock.client.get_positions("midterm-elections")).positions
         assert [(p.exchange_id, p.quantity) for p in positions] == [(result.exchange_id, 1)]
-        obs = orjson.loads((harness.config.reports_dir / "first_trade.json").read_bytes())
+        obs = jsonio.loads((harness.config.reports_dir / "first_trade.json").read_bytes())
         assert obs["quantity"] == 1
         report = load_report(harness.config.reports_dir)
         assert report is not None

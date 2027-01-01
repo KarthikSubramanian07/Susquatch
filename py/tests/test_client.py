@@ -6,8 +6,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import httpx
-import orjson
 import pytest
+from susq import jsonio
 from susq.platform.client import HttpRecord, SuperMarketClient, parse_retry_after
 from susq.platform.errors import ApiError, NetworkError, RetryClass
 from susq.platform.models import OrderRequest
@@ -31,7 +31,7 @@ def make(
 
 def ok(data: object, status: int = 200, headers: dict[str, str] | None = None) -> httpx.Response:
     return httpx.Response(
-        status, content=orjson.dumps(data), headers={"x-request-id": "req-1", **(headers or {})}
+        status, content=jsonio.dumps(data), headers={"x-request-id": "req-1", **(headers or {})}
     )
 
 
@@ -207,7 +207,7 @@ async def test_idempotency_key_in_body_and_journal() -> None:
     bodies: list[dict[str, object]] = []
 
     def handler(req: httpx.Request) -> httpx.Response:
-        bodies.append(orjson.loads(req.content))
+        bodies.append(jsonio.loads(req.content))
         return ok({"orderId": 5, "exchangeId": "9", "open": True, "quantityTraded": 0, "totalCost": 0})
 
     client, records = make(handler)

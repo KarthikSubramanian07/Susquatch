@@ -23,7 +23,6 @@ dependencies = [
     "tzdata>=2025.1",
     "zstandard>=0.23",
     "python-dotenv>=1.0",
-    "orjson>=3.10",
 ]
 
 [project.scripts]

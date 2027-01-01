@@ -15,8 +15,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, BinaryIO
 
-import orjson
 from google.protobuf.json_format import MessageToDict
+from susq import jsonio
 from susq.contracts import ops_pb2
 from susq.platform.client import HttpRecord
 
@@ -102,7 +102,7 @@ class Journal:
                 producer=self._producer,
                 direction="event",
                 method=kind,
-                body_json=orjson.dumps(data, default=str).decode(),
+                body_json=jsonio.dumps(data, default=str).decode(),
                 idempotency_key=idempotency_key,
                 correlation_id=correlation_id,
             )
@@ -135,18 +135,18 @@ class Journal:
     def _redact_body(self, body: str) -> str:
         body = self._redact_text(body)
         try:
-            parsed = orjson.loads(body)
-        except orjson.JSONDecodeError:
+            parsed = jsonio.loads(body)
+        except jsonio.JSONDecodeError:
             return body
         if not isinstance(parsed, dict | list):
             return body
-        return orjson.dumps(_scrub(parsed)).decode()
+        return jsonio.dumps(_scrub(parsed)).decode()
 
     def _write(self, entry: ops_pb2.JournalEntry) -> None:
         entry.path = self._redact_text(entry.path)
         entry.body_json = self._redact_body(entry.body_json)
         fh = self._file_for(datetime.fromtimestamp(entry.ts_ns // _NS_PER_S, UTC).date())
-        fh.write(orjson.dumps(MessageToDict(entry)) + b"\n")
+        fh.write(jsonio.dumps(MessageToDict(entry)) + b"\n")
         self._dirty = True
         urgent = entry.method in _URGENT_METHODS or entry.direction in _URGENT_DIRECTIONS
         due = self._clock().timestamp() - self._last_fsync_s >= self._fsync_interval_s
