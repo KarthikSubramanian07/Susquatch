@@ -31,10 +31,10 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
-import orjson
 import websockets
 from websockets.asyncio.client import ClientConnection
 
+from susq import jsonio
 from susq.platform.models import RealtimeToken
 
 __all__ = [
@@ -223,7 +223,7 @@ class RealtimeClient:
         frame: dict[str, Any] = {"topic": topic, "event": event, "payload": payload, "ref": ref}
         if event == "phx_join":
             frame["join_ref"] = ref
-        await ws.send(orjson.dumps(frame).decode())
+        await ws.send(jsonio.dumps(frame).decode())
         return ref
 
     async def _request(
@@ -287,8 +287,8 @@ class RealtimeClient:
     async def _reader(self, ws: ClientConnection) -> None:
         async for raw in ws:
             try:
-                msg = orjson.loads(raw)
-            except orjson.JSONDecodeError:
+                msg = jsonio.loads(raw)
+            except jsonio.JSONDecodeError:
                 continue
             if not isinstance(msg, dict):
                 continue

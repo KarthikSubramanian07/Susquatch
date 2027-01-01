@@ -29,8 +29,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Protocol
 
-import orjson
-
+from susq import jsonio
 from susq.platform.collateral import AllTotals, CollateralAccount, CollateralGraph, Relation
 from susq.platform.errors import ApiError
 from susq.platform.ledger import Ledger, opening_cost_pips, units
@@ -165,7 +164,7 @@ class PaperBroker:
         self._consumed[(exchange_id, price)] = (displayed, taken + n)
 
     def _idempotent(self, endpoint: str, key: str, payload: object) -> object | None:
-        fingerprint = orjson.dumps(payload, option=orjson.OPT_SORT_KEYS)
+        fingerprint = jsonio.dumps(payload, sort_keys=True)
         stored = self._idem.get((endpoint, key))
         if stored is None:
             return None
@@ -174,7 +173,7 @@ class PaperBroker:
         return stored[1]
 
     def _remember(self, endpoint: str, key: str, payload: object, result: object) -> None:
-        self._idem[(endpoint, key)] = (orjson.dumps(payload, option=orjson.OPT_SORT_KEYS), result)
+        self._idem[(endpoint, key)] = (jsonio.dumps(payload, sort_keys=True), result)
 
     # ── placement ───────────────────────────────────────────────────────────────────────────
 

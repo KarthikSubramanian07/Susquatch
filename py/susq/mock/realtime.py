@@ -24,8 +24,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-import orjson
 from starlette.websockets import WebSocket, WebSocketDisconnect
+
+from susq import jsonio
 
 __all__ = ["PhoenixHub", "TokenInfo"]
 
@@ -73,8 +74,8 @@ class PhoenixHub:
             while True:
                 text = await ws.receive_text()
                 try:
-                    msg = orjson.loads(text)
-                except orjson.JSONDecodeError:
+                    msg = jsonio.loads(text)
+                except jsonio.JSONDecodeError:
                     continue
                 await self._handle(conn, msg)
         except WebSocketDisconnect:
@@ -84,7 +85,7 @@ class PhoenixHub:
 
     async def _send(self, conn: _Conn, frame: dict[str, Any]) -> None:
         try:
-            await conn.ws.send_text(orjson.dumps(frame).decode())
+            await conn.ws.send_text(jsonio.dumps(frame).decode())
         except Exception:  # peer went away mid-send; the receive loop cleans up
             self._conns.discard(conn)
 

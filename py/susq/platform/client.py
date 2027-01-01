@@ -23,8 +23,8 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Literal, Protocol
 
 import httpx
-import orjson
 
+from susq import jsonio
 from susq.platform.errors import ApiError, NetworkError
 from susq.platform.models import (
     Account,
@@ -149,12 +149,12 @@ def _clean(params: dict[str, Any]) -> dict[str, Any]:
 def _redact(text: str, fields: Sequence[str]) -> str:
     """Replace secret top-level JSON fields (e.g. the realtime JWT) before journaling."""
     try:
-        data = orjson.loads(text)
-    except orjson.JSONDecodeError:
+        data = jsonio.loads(text)
+    except jsonio.JSONDecodeError:
         return text
     if not isinstance(data, dict):
         return text
-    return orjson.dumps({k: ("[redacted]" if k in fields else v) for k, v in data.items()}).decode()
+    return jsonio.dumps({k: ("[redacted]" if k in fields else v) for k, v in data.items()}).decode()
 
 
 def _chunks[T](items: Sequence[T], size: int) -> Iterable[Sequence[T]]:
@@ -225,7 +225,7 @@ class SuperMarketClient:
             method,
             path.lstrip("/"),
             params=_clean(params or {}),
-            content=orjson.dumps(body) if body is not None else None,
+            content=jsonio.dumps(body) if body is not None else None,
             headers={"Content-Type": "application/json"} if body is not None else None,
         )
         journal_path = request.url.raw_path.decode()
@@ -256,7 +256,7 @@ class SuperMarketClient:
                     direction="error",
                     method=method,
                     path=journal_path,
-                    body_json=orjson.dumps({"network_error": type(exc).__name__}).decode(),
+                    body_json=jsonio.dumps({"network_error": type(exc).__name__}).decode(),
                     status=0,
                     latency_us=latency_us,
                     request_id="",
@@ -284,8 +284,8 @@ class SuperMarketClient:
             )
         )
         try:
-            decoded: Any = orjson.loads(text) if text else None
-        except orjson.JSONDecodeError:
+            decoded: Any = jsonio.loads(text) if text else None
+        except jsonio.JSONDecodeError:
             decoded = None
 
         if response.status_code in ok:

@@ -18,7 +18,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-import orjson
+from susq import jsonio
 from susq.contracts import ops_pb2
 from susq.platform.prices import TICK_PIPS, nearest_tick, to_pips, to_price
 
@@ -128,7 +128,7 @@ async def first_trade(bridge: Bridge, *, wait_s: float = 60.0, poll_s: float = 2
     }
     reports = bridge.config.reports_dir
     reports.mkdir(parents=True, exist_ok=True)
-    (reports / "first_trade.json").write_bytes(orjson.dumps(observation, option=orjson.OPT_INDENT_2))
+    (reports / "first_trade.json").write_bytes(jsonio.dumps(observation, indent=2))
     record_first_fill(reports, observation)
     bridge.journal.event("first_trade", observation)
     return FirstTrade("filled", "ok", ex, order_id, fill_price)

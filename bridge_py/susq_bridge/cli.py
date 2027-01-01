@@ -15,8 +15,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
-import orjson
 import typer
+from susq import jsonio
 from susq.contracts import from_json, ops_pb2
 
 from susq_bridge.config import BridgeConfig, load_config
@@ -291,7 +291,7 @@ def lease_show(home: HomeOpt = None) -> None:
     now_ns = datetime.now(UTC).timestamp() * 1e9
     state = "active" if current.expires_at_ns > now_ns else "expired"
     typer.echo(
-        orjson.dumps(
+        jsonio.dumps(
             {
                 "holder": current.holder,
                 "host": current.host,
@@ -300,7 +300,7 @@ def lease_show(home: HomeOpt = None) -> None:
                 "state": state,
                 "expiresInS": round((current.expires_at_ns - now_ns) / 1e9, 1),
             },
-            option=orjson.OPT_INDENT_2,
+            indent=2,
         ).decode()
     )
 

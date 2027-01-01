@@ -20,13 +20,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import orjson
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import Response
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket
 
+from susq import jsonio
 from susq.mock.engine import (
     Engine,
     EngineError,
@@ -67,7 +67,7 @@ class MockConfig:
 
 
 def _json(data: Any, status: int = 200, headers: dict[str, str] | None = None) -> Response:
-    return Response(orjson.dumps(data), status_code=status, media_type="application/json", headers=headers)
+    return Response(jsonio.dumps(data), status_code=status, media_type="application/json", headers=headers)
 
 
 def _encode_cursor(offset: int) -> str:
@@ -214,9 +214,7 @@ class MockExchange:
             raise EngineError(
                 400, "VALIDATION_ERROR", "Invalid request body.", {"idempotencyKey": ["required"]}
             )
-        fingerprint = orjson.dumps(
-            {k: v for k, v in body.items() if k != "idempotencyKey"}, option=orjson.OPT_SORT_KEYS
-        )
+        fingerprint = jsonio.dumps({k: v for k, v in body.items() if k != "idempotencyKey"}, sort_keys=True)
         slot = (profile, endpoint, key)
         stored = self.idempotency.get(slot)
         if stored is not None:
@@ -469,8 +467,8 @@ async def _body(request: Request) -> Any:
     if not raw:
         return {}
     try:
-        return orjson.loads(raw)
-    except orjson.JSONDecodeError as exc:
+        return jsonio.loads(raw)
+    except jsonio.JSONDecodeError as exc:
         raise EngineError(400, "INVALID_JSON", "Request body is not valid JSON.") from exc
 
 

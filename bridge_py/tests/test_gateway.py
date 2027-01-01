@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import timedelta
 
-import orjson
 import pytest
+from susq import jsonio
 from susq.contracts import ops_pb2
 from susq.platform.models import OrderRequest
 from susq_bridge.gateway import OrderSpec
@@ -268,7 +268,7 @@ def _journal(bridge: Bridge) -> list[dict]:  # type: ignore[type-arg]
     bridge.journal.flush()
     out = []
     for path in sorted(bridge.config.journal_dir.rglob("bridge.journal.jsonl")):
-        out.extend(orjson.loads(line) for line in path.read_bytes().splitlines() if line.strip())
+        out.extend(jsonio.loads(line) for line in path.read_bytes().splitlines() if line.strip())
     return out
 
 

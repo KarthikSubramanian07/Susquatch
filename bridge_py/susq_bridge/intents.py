@@ -14,8 +14,8 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-import orjson
 from google.protobuf.json_format import MessageToDict, ParseError
+from susq import jsonio
 from susq.contracts import common_pb2, from_json, idempotency_key, ops_pb2
 from susq.platform.models import OrderRequest
 
@@ -140,7 +140,7 @@ class IntentStore:
     def _append(self, intent: ops_pb2.OrderIntent) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._path.open("ab") as fh:
-            fh.write(orjson.dumps(MessageToDict(intent)) + b"\n")
+            fh.write(jsonio.dumps(MessageToDict(intent)) + b"\n")
             fh.flush()
             os.fsync(fh.fileno())
         self._intents[intent.intent_id] = intent

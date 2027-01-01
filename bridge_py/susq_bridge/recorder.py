@@ -35,8 +35,8 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import orjson
 import polars as pl
+from susq import jsonio
 from susq.platform.models import Leaderboard, Market, MarketNodes, PriceSnapshot, Trade
 
 if TYPE_CHECKING:
@@ -232,7 +232,7 @@ class Recorder:
         path = self.root / "markets" / f"markets-{_stamp(ts)}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f".{path.name}.tmp")
-        tmp.write_bytes(orjson.dumps(payload, option=orjson.OPT_INDENT_2))
+        tmp.write_bytes(jsonio.dumps(payload, indent=2))
         os.replace(tmp, path)
         return path
 
@@ -284,9 +284,9 @@ class Recorder:
         if not path.exists():
             return {}
         try:
-            raw = orjson.loads(path.read_bytes())
+            raw = jsonio.loads(path.read_bytes())
             return {str(ex): TapeCursor.from_json(c) for ex, c in raw.get("exchanges", {}).items()}
-        except (orjson.JSONDecodeError, ValueError, TypeError, AttributeError):
+        except (jsonio.JSONDecodeError, ValueError, TypeError, AttributeError):
             log.exception("tape cursor state unreadable; walking every tape from the top")
             return {}
 
@@ -298,7 +298,7 @@ class Recorder:
             "exchanges": {ex: c.to_json() for ex, c in sorted(state.items())},
         }
         tmp = path.with_name(f".{path.name}.tmp")
-        tmp.write_bytes(orjson.dumps(payload, option=orjson.OPT_INDENT_2))
+        tmp.write_bytes(jsonio.dumps(payload, indent=2))
         os.replace(tmp, path)
         return path
 
