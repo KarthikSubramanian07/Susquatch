@@ -225,16 +225,16 @@ function renderBar(snap) {
       ? `Requested ${state.kill.at ?? ""}; waiting for the server (~10 s poll + KV propagation)`
       : "Cancel all orders and freeze";
 
-  const live = $("live");
-  if (live) {
+  const region = $("live");
+  if (region) {
     const note = snap.killed
       ? `Susquatch killed${snap.killReason ? `: ${snap.killReason}` : ""}`
       : state.stale
         ? "Server silent. Numbers below are the last known state."
         : "";
-    if (note && live.dataset.last !== note) {
-      live.textContent = note;
-      live.dataset.last = note;
+    if (note && region.dataset.last !== note) {
+      region.textContent = note;
+      region.dataset.last = note;
     }
   }
 }
