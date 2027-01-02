@@ -37,7 +37,7 @@ cpp/
 
 ## Build and test
 
-Requirements: CMake ≥ 3.25, a C++20 compiler, and protobuf (`brew install protobuf` /
+Requirements: CMake ≥ 3.31, a C++20 compiler, and protobuf (`brew install protobuf` /
 `apt install libprotobuf-dev protobuf-compiler`). GoogleTest is found or fetched. The NATS C client is
 taken from an installed `cnats` (`brew install cnats`, which needs OpenSSL) or built from source with TLS
 off.
