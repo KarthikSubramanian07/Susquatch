@@ -14,7 +14,7 @@ dependencies = ["numpy>=2.2"]
 
 [tool.scikit-build]
 minimum-version = "build-system.requires"
-cmake.version = ">=3.25"
+cmake.version = ">=3.31"
 cmake.build-type = "Release"
 build-dir = "build/{wheel_tag}"
 # The module is a single extension; keep the C++ tree out of the wheel.

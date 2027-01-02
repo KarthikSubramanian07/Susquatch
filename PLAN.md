@@ -1,6 +1,7 @@
 # PLAN: Susquatch
 
-*Written 2026-09-28 (T−3 days to open). Owner: Karthik. Status: M0 done, M1 in progress.*
+*Written 2026-09-28 (T−3 days to open). Owner: Karthik. Status on that date: M0 done, M1 in progress.
+Trading closed on 2026-11-04.*
 
 This is the working plan. The brief in [`brief/`](brief/) is the input spec. [`brief/ERRATA.md`](brief/ERRATA.md) lists
 where reality disagreed with it, and [`docs/API.md`](docs/API.md) is our reading of the official API.
