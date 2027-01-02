@@ -145,11 +145,12 @@ make help         # everything else
 
 ## Status
 
-Built against a calendar that doesn't move: trading opens **Oct 1, 2026 12:00 ET**. [`PLAN.md`](PLAN.md) tracks
-what's live, what's paper, and what's still in the woods.
+Trading ran from Oct 1 to **Nov 4, 2026** and is over. [`research_log.md`](research_log.md) covers the run-up, opening day
+and the first live trade; [`PLAN.md`](PLAN.md) is the plan as written before the open.
 
-*As of 2026-09-29.* Everything below is built, merged, and tested **against a faithful mock exchange**. Nothing has
-touched the real API yet, because that needs a participant key, and the whole system defaults to paper mode until a human says "go live".
+*The rest of this section is a snapshot from 2026-09-29, two days before the open.* Everything below was built, merged,
+and tested **against a faithful mock exchange**. Nothing had
+touched the real API yet, because that needed a participant key, and the whole system defaults to paper mode until a human says "go live".
 
 | Piece | State | Tests |
 |---|---|---|
